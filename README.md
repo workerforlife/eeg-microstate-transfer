@@ -1,35 +1,55 @@
-# EEG microstate transfer in passive auditory oddball
+# Online Resource 2: Aggregate results
 
-Analysis code for *Polarity and temporal localization in cross-context representations of passive auditory intensity responses*. The project compares whole-window and time-binned microstate occupancy, signed and unsigned features, continuous spatial similarity, and matched ERP summaries across auditory intensity contexts.
+*Polarity and temporal localization in cross-context representations of passive auditory intensity responses*
 
-| Module | Contents |
-| --- | --- |
-| `microstate_temporal_encoding_20261104` | Feature construction, ridge decoding, timing randomization, model contrasts, and figures |
-| `microstate_polarity_split_20261201` | Within-trial polarity randomization, participant-partition sensitivity, and figures |
-| `left_random_time_frequency_20261110` | Spectral features, configuration decoding, power contrasts, and figures |
-| `qc_summary.py` | Aggregate trial availability from archived quality and event tables |
+This directory contains the 16 aggregate CSV tables from supplementary material 2. The table names, headers, values and precision match the archived supplement.
 
-## Setup
+Start with `paired_comparisons_max68.csv` for the main feature contrasts, `orientation_max4.csv` for the fixed-dimension polarity control and `split_summary.csv` for sensitivity to participant partitions.
 
-Use Python 3.11 and install the analysis dependencies in an isolated environment.
+## Table index
 
-```bash
-python -m pip install -r requirements.txt
-python microstate_polarity_split_20261201/run_analysis.py --help
-python left_random_time_frequency_20261110/code/decode.py --help
-python qc_summary.py --help
-```
+### Microstate transfer and temporal controls
 
-## Inputs and run order
+| File | Rows | Description |
+| --- | ---: | --- |
+| [chance_max52.csv](tables/chance_max52.csv) | 52 | Held-out AUC and chance-level tests for all representations and settings. |
+| [paired_comparisons_max68.csv](tables/paired_comparisons_max68.csv) | 68 | Paired AUC contrasts, including temporal gains, polarity by time, continuous benchmarks and ERP fusion gains. |
+| [time_randomization_max24.csv](tables/time_randomization_max24.csv) | 24 | Actual AUC versus bin-randomized AUC for temporal representations and their ERP fusions. |
+| [nuisance_chance_max8.csv](tables/nuisance_chance_max8.csv) | 8 | Chance-level tests for the global and temporal unassigned-sample controls. |
+| [nuisance_comparisons_max40.csv](tables/nuisance_comparisons_max40.csv) | 40 | Paired comparisons with the unassigned-sample controls. |
 
-The repository distributes code and protocol settings. Full study fits require authorized trial caches, source maps, training assignments and the historical input adapters. Point `EEG_STUDY_WORKSPACE` to that workspace. Required layouts and the original analysis settings are documented in the `PROTOCOL.json` files and the relevant `common.py` loader. Generated outputs go into each analysis directory and are excluded by the Git ignore rules.
+### Fixed-dimension polarity and participant partitions
 
-1. In `microstate_temporal_encoding_20261104/code`, run `prepare.py`, `decode.py`, `time_randomization.py`, `nuisance.py`, `inference.py`, and `nuisance_inference.py`. Use `verify.py` and `figures.py` to check outputs and plot them. This stage reads the precomputed source-only features, EEG caches and permutation inputs from the authorized workspace.
-2. Run `microstate_polarity_split_20261201/run_analysis.py` with `orientation`, `Raw`, `BaselineCorrected`, and `summarize`, in that order. The orientation stage reuses outputs from step 1. Repartitioning also requires the source-only template-fitting adapter and the corresponding MNE and Pycrostates environment in the authorized workspace.
-3. In `left_random_time_frequency_20261110/code`, run `prepare.py`, `decode.py build`, `decode.py infer`, `inference.py`, and `measurement.py`. Preparation uses the historical same-ear context reader and trial caches. The module-level computation helpers can be imported with the dependencies above.
+| File | Rows | Description |
+| --- | ---: | --- |
+| [orientation_max4.csv](tables/orientation_max4.csv) | 4 | Actual S56 AUC versus trialwise polarity randomization in four settings. |
+| [split_results.csv](tables/split_results.csv) | 144 | Aggregate AUCs and contrasts by alternative split, training size, setting and evaluation scope. |
+| [split_summary.csv](tables/split_summary.csv) | 72 | Median, range and count above the metric reference across the six permutations. |
+| [common_evaluation_budget_changes.csv](tables/common_evaluation_budget_changes.csv) | 48 | Paired changes from 23 training participants, evaluated on the same held-out participants within each permutation. |
+| [original_split_anchor.csv](tables/original_split_anchor.csv) | 8 | Original 23/46 split evaluated with 16 or 32 cached trials per class. |
 
-The research data and generated result files have a separate access policy. Use the corresponding study materials and authorized contact route for questions about access.
+### Time-frequency configuration analysis
 
-## License
+| File | Rows | Description |
+| --- | ---: | --- |
+| [classification_max30.csv](tables/classification_max30.csv) | 30 | Held-out configuration classification accuracy and chance-level tests. |
+| [gains_max27.csv](tables/gains_max27.csv) | 27 | Accuracy differences relative to the matched ERP model. |
+| [temporal_normalization_max6.csv](tables/temporal_normalization_max6.csv) | 6 | Direct comparisons of temporal and global power, including prestimulus normalization. |
+| [ROI_power_max216.csv](tables/ROI_power_max216.csv) | 216 | Paired scalp ROI power contrasts by task, metric, band and temporal bin. |
+| [split_half_reliability.csv](tables/split_half_reliability.csv) | 216 | Descriptive split-half correlations and pointwise intervals for the ROI contrasts. |
 
-The source code in this repository is distributed under the MIT License.
+### Archived trial availability
+
+| File | Rows | Description |
+| --- | ---: | --- |
+| [trial_qc_summary.csv](tables/trial_qc_summary.csv) | 5 | Recorded target triggers and archived accepted trials by event code across 69 participants. |
+
+## Reading the tables
+
+- `Source` and `Target` are the training and evaluation contexts. `Left` is fixed left-ear enhancement and `Random` is randomized ear enhancement. `Raw` denotes the analysis without trialwise prestimulus baseline subtraction. `BaselineCorrected` denotes its baseline-corrected counterpart.
+- The main transfer task predicts standards versus deviants and reports participant-averaged AUC. The separate configuration task reports accuracy on a 0 to 1 scale. Multiply accuracy or accuracy differences by 100 for percent or percentage points, respectively.
+- `CI95Low` and `CI95High` are pointwise intervals where supplied. `SimultaneousLow` and `SimultaneousHigh` are simultaneous intervals. `RandomizedP025` and `RandomizedP975` in the timing control are quantiles of the randomized decoding distribution. `RawP` is unadjusted and `Max…P` or `AdjustedP` applies to the stated test family.
+- `AllHeldOut` uses the complementary participants in each split. `Common23` uses a common set of 23 evaluation participants across training sizes within a permutation. `Split` labels permutations. Comparisons across partitions reuse the same cohort.
+- `PooledNotInAcceptedPoolPercent` is the percentage of recorded target triggers absent from the archived accepted pool. It does not isolate artifact rejection.
+
+The directory contains aggregate results at the condition, model, contrast or partition level. Participant-level records, EEG, per-trial predictions and model caches are outside its scope.
