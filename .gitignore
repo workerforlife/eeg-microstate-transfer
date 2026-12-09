@@ -1,0 +1,14 @@
+# Track only the source modules, their protocol configuration and documentation.
+*
+!*/
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/qc_summary.py
+!/microstate_temporal_encoding_20261104/PROTOCOL.json
+!/microstate_temporal_encoding_20261104/code/*.py
+!/microstate_polarity_split_20261201/PROTOCOL.json
+!/microstate_polarity_split_20261201/*.py
+!/left_random_time_frequency_20261110/PROTOCOL.json
+!/left_random_time_frequency_20261110/code/*.py
